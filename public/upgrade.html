@@ -118,7 +118,6 @@
       const qs = new URLSearchParams(location.search);
       const API = qs.get('api') || window.ADA_API || 'https://ada-server-1024230698481.asia-south1.run.app/v1';
       const $ = (id) => document.getElementById(id);
-      const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : Math.round(n / 1e3) + 'k');
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
       function fail(msg) {
@@ -185,8 +184,10 @@
             const { big, cycle } = priceHtml(p);
             const badge = hot ? '<span class="up-badge">Recommended</span>' : free ? '<span class="up-badge mute">Current plan</span>' : '';
             const feats = [
-              p.models === 'all' ? 'Every model in the catalogue' : 'Free models only',
-              `${fmt(p.monthlyTokens)} tokens / month`,
+              p.models === 'all' ? 'Every model in the catalogue' : 'The cheap, fast model tier',
+              p.capUsd == null
+                ? 'No usage cap'
+                : `$${p.capUsd.toFixed(2)} of usage every ${p.windowHours || 4} hours`,
               free ? 'Community support' : 'Priority support',
             ];
             const cta = free
