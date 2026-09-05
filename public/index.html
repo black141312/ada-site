@@ -106,7 +106,7 @@
       <!-- ── hero ───────────────────────────────────────────────────────── -->
       <section class="hero">
         <p class="eyebrow">
-          <span class="mk">&gt;&#8201;&lt;</span> <span data-version>v0.1.56</span> &middot; Windows,
+          <span class="mk">&gt;&#8201;&lt;</span> <span data-version>v0.1.60</span> &middot; Windows,
           macOS, Linux
         </p>
         <h1>
@@ -222,22 +222,23 @@
         <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 03 / the editor</p>
         <h2>An editor you already know how to use.</h2>
         <p class="say">
-          File tree, Monaco, fuzzy open, find-in-files, an integrated terminal. No learning curve.
-          What's different is the pane on the right.
+          Repositories sidebar, Monaco, fuzzy open, find-in-files, an integrated terminal, a review
+          pane. No learning curve. What's different is that the agent is the main pane &mdash; and
+          several of them can run at once.
         </p>
 
         <figure class="shot wide">
           <img
             src="assets/img/ada-agent-working.jpg"
-            alt="Ada answering a question about its own source in five steps, using 10k of a 262k context window"
+            alt="Ada mid-run: a read_file step with its thinking shown, three steps and 7k tokens so far, a running-task badge in the header"
             loading="lazy"
-            width="1440"
+            width="1400"
             height="900"
           />
           <figcaption>
-            A real run &mdash; the agent reads its own source and explains how tool gating works, in
-            five steps on <b>10k of a 262k window</b>. Tool calls, step count and context usage are
-            on screen, not hidden.
+            A real run &mdash; asked how a morph works, the agent greps twice, reads one file and answers,
+            <b>three steps on 7k tokens</b>. Every tool call, the model's thinking, elapsed time and
+            token count are on screen, not hidden.
           </figcaption>
         </figure>
 
@@ -245,21 +246,22 @@
           <figure class="shot">
             <img
               src="assets/img/ada-git-review.jpg"
-              alt="The git review screen showing a file diff, the commit list and a commit box"
+              alt="The Changes panel beside a chat: fourteen modified files, a diff of engine.ts, a commit box"
               loading="lazy"
-              width="1440"
+              width="1400"
               height="900"
             />
             <figcaption>
-              Review the diff, stage what you want, commit &mdash; without leaving the window.
+              Review the diff, stage what you want, commit &amp; push &mdash; beside the chat that made
+              the change.
             </figcaption>
           </figure>
           <figure class="shot">
             <img
               src="assets/img/ada-search-files.jpg"
-              alt="The command palette ranking filenames by fuzzy match"
+              alt="The command palette matching shape.ts for the query shape"
               loading="lazy"
-              width="1440"
+              width="1400"
               height="900"
             />
             <figcaption>
@@ -269,9 +271,9 @@
           <figure class="shot">
             <img
               src="assets/img/ada-term-chatbtn.jpg"
-              alt="The integrated terminal open beneath the agent pane"
+              alt="The editor shell: explorer on the left, the agent in the middle, a terminal open beneath it"
               loading="lazy"
-              width="1440"
+              width="1400"
               height="900"
             />
             <figcaption>
@@ -281,21 +283,76 @@
           <figure class="shot">
             <img
               src="assets/img/ada-welcome.jpg"
-              alt="Ada's home screen: a prompt box, recent sessions, recent repositories and an activity chart"
+              alt="Ada's home screen: a prompt box, the six most recent sessions across repositories and a weekly activity heatmap"
               loading="lazy"
-              width="1440"
+              width="1400"
               height="900"
             />
-            <figcaption>Open a folder &mdash; or just chat, no folder required.</figcaption>
+            <figcaption>
+              Home: recent sessions across every repository, this week's activity &mdash; or just
+              chat, no folder required.
+            </figcaption>
           </figure>
         </div>
 
+        <figure class="shot wide">
+          <img
+            src="assets/img/ada-marketing.jpg"
+            alt="The Marketing page: a scanned campaign with what it is, who buys it, positioning and strengths, and the campaign chat docked beside it"
+            loading="lazy"
+            width="1400"
+            height="900"
+          />
+          <figcaption>
+            Marketing: point Ada at what you sell. It scans the site and competitors, writes the
+            plays, schedules them, and posts through your own Chrome once you approve the draft.
+          </figcaption>
+        </figure>
+
         <dl class="spec">
           <div><dt>340+</dt><dd>models across 12 providers, switched mid&#8209;conversation</dd></div>
-          <div><dt>291</dt><dd>skills bundled and active, no setup</dd></div>
-          <div><dt>22</dt><dd>agent tools &mdash; git, browser, notebooks, decks, subagents</dd></div>
+          <div><dt>280+</dt><dd>skills bundled and active, no setup</dd></div>
+          <div><dt>24</dt><dd>agent tools &mdash; git, browser, web search, notebooks, decks, documents</dd></div>
           <div><dt>0</dt><dd>API keys needed to start &mdash; free models work signed out</dd></div>
         </dl>
+
+        <div class="cards">
+          <article>
+            <h3>Several chats at once</h3>
+            <p>
+              No global run slot. Each chat streams with its own queue and parked questions; the
+              list shows which are working and which are waiting on you. Background jobs survive an
+              agent restart and report into a docked tasks panel.
+            </p>
+          </article>
+          <article>
+            <h3>Auto picks the model and the turn</h3>
+            <p>
+              One toggle chooses the model tier and the shape of each turn &mdash; a normal tool
+              loop, a plan-first pass, or a fan-out over a file too big for the window, where one
+              worker per chunk reads its slice and nothing is summarised before the question is
+              asked.
+            </p>
+          </article>
+          <article>
+            <h3>Your plan, your Chrome</h3>
+            <p>
+              Sign in with a Claude or ChatGPT plan and that vendor's models bill to the plan, served
+              by a local gateway &mdash; the token never leaves the machine. Ada can also drive the
+              Chrome you already have open, logged-in sessions included, through a small bridge
+              extension.
+            </p>
+          </article>
+          <article>
+            <h3>Scheduled runs and marketing plays</h3>
+            <p>
+              Any prompt can run on a schedule. Marketing turns that into campaigns: scan a product,
+              get plays with a cadence, edit them in place, approve each draft before it posts.
+              Usage is a bar and a percentage &mdash; dollars per four-hour window, never a figure
+              on screen.
+            </p>
+          </article>
+        </div>
       </section>
 
       <!-- ── benchmark ───────────────────────────────────────────────────── -->
@@ -432,31 +489,31 @@
         <div class="grabs">
           <a
             class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.56/Ada-Setup-0.1.56.exe"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-Setup-0.1.60.exe"
           >
             <span class="os">Windows</span>
-            <span class="file">Ada-Setup-0.1.56.exe</span>
+            <span class="file">Ada-Setup-0.1.60.exe</span>
           </a>
           <a
             class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.56/Ada-0.1.56-arm64.dmg"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60-arm64.dmg"
           >
             <span class="os">macOS &middot; Apple Silicon</span>
-            <span class="file">Ada-0.1.56-arm64.dmg</span>
+            <span class="file">Ada-0.1.60-arm64.dmg</span>
           </a>
           <a
             class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.56/Ada-0.1.56.dmg"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.dmg"
           >
             <span class="os">macOS &middot; Intel</span>
-            <span class="file">Ada-0.1.56.dmg</span>
+            <span class="file">Ada-0.1.60.dmg</span>
           </a>
           <a
             class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.56/Ada-0.1.56.AppImage"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.AppImage"
           >
             <span class="os">Linux</span>
-            <span class="file">Ada-0.1.56.AppImage</span>
+            <span class="file">Ada-0.1.60.AppImage</span>
           </a>
         </div>
         <!-- Filled in by app.js from GitHub. Empty until it has a real number: a counter that
@@ -472,7 +529,7 @@
 
     <footer>
       <div class="foot">
-        <span><img src="assets/img/mark.svg" alt="" width="16" height="16" /> Ada &mdash; <span data-version>v0.1.56</span></span>
+        <span><img src="assets/img/mark.svg" alt="" width="16" height="16" /> Ada &mdash; <span data-version>v0.1.60</span></span>
         <nav>
           <a href="pricing.html">Pricing</a>
           <a href="architecture.html">Architecture</a>
