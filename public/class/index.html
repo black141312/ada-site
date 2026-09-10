@@ -32,7 +32,7 @@
         <li>Paste this link into <b>Paste a class link to open it</b> and press <b>Open</b>.</li>
       </ol>
       <div class="class-token">
-        <code id="link"></code>
+        <code id="link" tabindex="-1"></code>
         <button id="copy" class="cta-sm" type="button">Copy link</button>
       </div>
       <p id="missing" hidden>This link is missing its class token. Ask whoever sent it for the full link.</p>
@@ -54,6 +54,12 @@
             copy.textContent = 'Copied';
           } catch {
             link.focus();
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            copy.textContent = 'Select and copy';
           }
         };
       }
