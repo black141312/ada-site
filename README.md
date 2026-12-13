@@ -36,11 +36,11 @@ Any static host. The site is the repository root, so there's nothing to configur
 
 ## Updating for a new release
 
-Version and download links appear in exactly two places, both in `index.html`: the hero
+Version and download links appear in exactly two places, both in `editor.html`: the hero
 eyebrow and the `.grabs` block. After cutting a release:
 
 ```bash
-sed -i 's/0\.1\.23/0.1.24/g' index.html
+sed -i 's/0\.1\.23/0.1.24/g' editor.html
 ```
 
 Then refresh `report.html` from the report builder if the numbers changed.

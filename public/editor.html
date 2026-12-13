@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ada — an agent-first code editor</title>
+    <link rel="canonical" href="https://adacodelabs.com/editor.html" />
+    <meta
+      name="description"
+      content="Ada is a desktop code editor built around a coding agent. Windows, macOS and Linux. Free while it is in beta."
+    />
+    <link rel="icon" href="assets/img/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      // applied before first paint so a stored light choice never flashes dark
+      try {
+        var t = localStorage.getItem('ada-theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <meta property="og:title" content="Ada — an agent-first code editor" />
+    <meta
+      property="og:description"
+      content="The expensive part of AI coding isn't the model. It's how much you send it."
+    />
+    <meta property="og:url" content="https://adacodelabs.com/editor.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ada" />
+    <meta property="og:image" content="https://adacodelabs.com/assets/img/ada-agent-working.jpg" />
+    <meta property="og:image:width" content="1440" />
+    <meta property="og:image:height" content="900" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ada — an agent-first code editor" />
+    <meta
+      name="twitter:description"
+      content="The expensive part of AI coding isn't the model. It's how much you send it."
+    />
+    <meta name="twitter:image" content="https://adacodelabs.com/assets/img/ada-agent-working.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Ada",
+        "url": "https://adacodelabs.com/",
+        "logo": "https://adacodelabs.com/assets/img/icon.png",
+        "sameAs": ["https://github.com/black141312/ada-releases"]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Ada",
+        "url": "https://adacodelabs.com/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Ada",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Code editor",
+        "operatingSystem": "Windows, macOS, Linux",
+        "description": "An agent-first desktop code editor. The agent sends only what a turn needs: measured against Claude Code, about half the context and 35-70% less cost on the same tasks.",
+        "featureList": [
+          "Agent-first editing loop that selects context per turn",
+          "Local repo map and semantic index, so code is never uploaded to be indexed",
+          "Bring your own API key, or point at a gateway you run yourself",
+          "Self-updating, signed and notarized desktop builds"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free forever with your own API key"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="#top">
+        <img src="assets/img/mark.svg" alt="" width="22" height="22" />
+        <span>Ada</span>
+      </a>
+      <nav>
+        <a href="index.html">Fastlog</a>
+        <a href="editor.html">Editor</a>
+        <button id="theme" class="tgl" type="button" title="Switch theme" aria-label="Switch theme">
+          <svg class="sun" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="9" cy="9" r="3.4" />
+            <path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M14.3 3.7l-1.4 1.4M5.1 12.9l-1.4 1.4" stroke-linecap="round" />
+          </svg>
+          <svg class="moon" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M15 10.8A6.5 6.5 0 0 1 7.2 3a6.5 6.5 0 1 0 7.8 7.8z" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a class="cta-sm" href="#download">Download</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero narrow">
+        <p class="eyebrow">
+          <span class="mk">&gt;&#8201;&lt;</span> <span data-version>v0.1.60</span> &middot; Windows,
+          macOS, Linux
+        </p>
+        <h1>Ada, a code editor built around <em>an agent</em>.</h1>
+        <p class="lede">
+          A desktop editor where the coding agent is the main pane. It maps your repository once,
+          works in its own git worktree, and waits for you to merge. Free while it is in beta.
+        </p>
+        <div class="actions">
+          <a class="cta" href="#download">Download Ada</a>
+          <a class="ghost" href="report.html">Read the benchmark report</a>
+        </div>
+      </section>
+
+      <section id="product" class="band">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> the editor</p>
+        <h2>An editor you already know how to use.</h2>
+        <p class="say">
+          Repositories sidebar, Monaco, fuzzy open, find-in-files, an integrated terminal, a review
+          pane. No learning curve. What's different is that the agent is the main pane &mdash; and
+          several of them can run at once.
+        </p>
+
+        <figure class="shot wide">
+          <img
+            src="assets/img/ada-agent-working.jpg"
+            alt="Ada mid-run: a read_file step with its thinking shown, three steps and 7k tokens so far, a running-task badge in the header"
+            loading="lazy"
+            width="1400"
+            height="900"
+          />
+          <figcaption>
+            A real run &mdash; asked how a morph works, the agent greps twice, reads one file and answers,
+            <b>three steps on 7k tokens</b>. Every tool call, the model's thinking, elapsed time and
+            token count are on screen, not hidden.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="download" class="band">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> download</p>
+        <h2>Free while it's in beta.</h2>
+        <p class="say">
+          Install and chat immediately with the free models &mdash; no account. Sign in with GitHub
+          to unlock the full catalogue.
+        </p>
+
+        <div class="grabs">
+          <a
+            class="grab"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-Setup-0.1.60.exe"
+          >
+            <span class="os">Windows</span>
+            <span class="file">Ada-Setup-0.1.60.exe</span>
+          </a>
+          <a
+            class="grab"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60-arm64.dmg"
+          >
+            <span class="os">macOS &middot; Apple Silicon</span>
+            <span class="file">Ada-0.1.60-arm64.dmg</span>
+          </a>
+          <a
+            class="grab"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.dmg"
+          >
+            <span class="os">macOS &middot; Intel</span>
+            <span class="file">Ada-0.1.60.dmg</span>
+          </a>
+          <a
+            class="grab"
+            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.AppImage"
+          >
+            <span class="os">Linux</span>
+            <span class="file">Ada-0.1.60.AppImage</span>
+          </a>
+        </div>
+        <!-- Filled in by app.js from GitHub. Empty until it has a real number: a counter that
+             shows a placeholder, or 0 when the API is unreachable, is worse than no counter. -->
+        <p class="fine dl-count" id="dl-count" hidden></p>
+        <p class="fine">
+          macOS builds are signed and notarized by Apple. On Windows, if SmartScreen appears, choose
+          <b>More info &rarr; Run anyway</b>. Ada updates itself from then on.
+          <a href="https://github.com/black141312/ada-releases/releases">All versions</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="foot">
+        <span><img src="assets/img/mark.svg" alt="" width="16" height="16" /> Ada &mdash; <span data-version>v0.1.60</span></span>
+        <nav>
+          <a href="index.html">Fastlog</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="contact.html">Contact</a>
+          <a href="https://github.com/black141312/ada-releases">Releases</a>
+          <a href="report.html">Benchmark report</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+    <script src="theme.js" defer></script>
+  </body>
+</html>

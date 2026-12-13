@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ada — an agent-first code editor</title>
+    <title>Fastlog — production errors that arrive with their fix</title>
     <link rel="canonical" href="https://adacodelabs.com/" />
     <meta
       name="description"
-      content="A desktop code editor built around an agent that sends only what a turn needs. Measured against Claude Code: half the context, 35–70% less cost."
+      content="Fastlog reads your service's logs, spots a new kind of error, tells your team in Slack, and opens a tested pull request for an engineer to review. In our trials, about two minutes after the bad deploy."
     />
     <link rel="icon" href="assets/img/icon.png" />
     <link rel="stylesheet" href="style.css" />
@@ -17,79 +17,100 @@
         var t = localStorage.getItem('ada-theme');
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // scroll reveals only hide content when the script that shows it again is running
+      document.documentElement.classList.add('js');
+      // old links to the editor's sections on this address still land in the right place
+      if (/^#(download|product|gateway|proof|numbers)$/.test(location.hash)) location.replace('editor.html' + location.hash);
     </script>
-    <meta property="og:title" content="Ada — an agent-first code editor" />
+    <meta property="og:title" content="Fastlog — production errors that arrive with their fix" />
     <meta
       property="og:description"
-      content="The expensive part of AI coding isn't the model. It's how much you send it."
+      content="A new error in production becomes a Slack message and a tested pull request. A person reviews every fix."
     />
     <meta property="og:url" content="https://adacodelabs.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ada" />
-    <meta property="og:image" content="https://adacodelabs.com/assets/img/ada-agent-working.jpg" />
-    <meta property="og:image:width" content="1440" />
-    <meta property="og:image:height" content="900" />
+    <meta property="og:image" content="https://adacodelabs.com/assets/img/fastlog-story.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ada — an agent-first code editor" />
+    <meta name="twitter:title" content="Fastlog — production errors that arrive with their fix" />
     <meta
       name="twitter:description"
-      content="The expensive part of AI coding isn't the model. It's how much you send it."
+      content="A new error in production becomes a Slack message and a tested pull request. A person reviews every fix."
     />
-    <meta name="twitter:image" content="https://adacodelabs.com/assets/img/ada-agent-working.jpg" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Ada",
-        "url": "https://adacodelabs.com/",
-        "logo": "https://adacodelabs.com/assets/img/icon.png",
-        "sameAs": ["https://github.com/black141312/ada-releases"]
+    <meta name="twitter:image" content="https://adacodelabs.com/assets/img/fastlog-story.jpg" />
+    <style>
+      /* Page-only styles. Everything else comes from style.css and its tokens, so both themes work. */
+      .rv { transition: opacity 0.7s, transform 0.7s cubic-bezier(0.22, 0.9, 0.3, 1); transition-delay: var(--d, 0s); }
+      .js .rv:not(.in) { opacity: 0; transform: translateY(22px); }
+
+      .fl-hero { position: relative; display: grid; gap: 44px; align-items: center; }
+      @media (min-width: 960px) { .fl-hero { grid-template-columns: 1.02fr 0.98fr; } }
+      .fl-hero::before {
+        content: ''; position: absolute; z-index: -1; right: 4%; top: 8%; width: 46%; height: 70%;
+        background: radial-gradient(closest-side, var(--ada), transparent); opacity: 0.16; filter: blur(50px);
+        animation: drift 9s ease-in-out infinite alternate;
       }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Ada",
-        "url": "https://adacodelabs.com/"
+      @keyframes drift { to { transform: translate(-40px, 30px) scale(1.15); } }
+      .fl-hero .lede { margin-bottom: 30px; }
+
+      .live { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px 16px;
+        font: 400 12.5px/1.5 var(--mono); color: var(--ink-2); box-shadow: 0 30px 80px -40px var(--ada-dim); min-width: 0; }
+      .live-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+      .live-head b { font-weight: 500; }
+      #clock { font-size: 21px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--dim); transition: color 0.3s, border-color 0.3s; }
+      .pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.2s infinite; }
+      @keyframes pulse { 50% { opacity: 0.25; } }
+      .live[data-state='bad'] .pill { color: var(--other); border-color: var(--other-dim); }
+      .live[data-state='ok'] .pill { color: var(--ada); border-color: var(--ada-dim); }
+      .bars { display: flex; align-items: flex-end; gap: 3px; height: 104px; margin: 16px 0 6px; border-bottom: 1px solid var(--line); }
+      .bars i { flex: 1; height: 3%; background: var(--grey); border-radius: 2px 2px 0 0; transition: height 0.4s cubic-bezier(0.22, 0.9, 0.3, 1), background 0.4s; }
+      .bars i.bad { background: var(--other); }
+      .bars i.ok { background: var(--ada); }
+      .axis { display: flex; justify-content: space-between; color: var(--dim); font-size: 11px; }
+      .feed { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+      .feed li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 9px 11px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+        opacity: 0.14; transform: translateY(6px); transition: opacity 0.45s, transform 0.45s, border-color 0.45s; overflow-wrap: anywhere; }
+      .feed li.on { opacity: 1; transform: none; }
+      .feed li.now { border-color: var(--ada); }
+      .feed time { color: var(--dim); }
+      .feed b { color: var(--ada); font-weight: 500; }
+      .feed .sl { color: var(--ink); }
+
+      .films { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
+      .films video { width: 100%; aspect-ratio: 16/9; background: #000; border: 1px solid var(--line); border-radius: 9px; display: block; }
+
+      .flow .route { position: relative; overflow: hidden; }
+      .flow .route::after { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--ada); transform: scaleX(0); transform-origin: left; transition: transform 0.9s var(--d, 0s); }
+      .flow .route.in::after { transform: scaleX(1); }
+      #spec { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .spec dt small { font-size: 16px; color: var(--ada-dim); margin-left: 3px; }
+
+      .pilot { display: grid; gap: 26px; }
+      @media (min-width: 900px) { .pilot { grid-template-columns: 0.9fr 1.1fr; } }
+      .form { display: grid; gap: 14px; padding: 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 11px; }
+      .form label { display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); }
+      .form input, .form select, .form textarea { font: 400 15px var(--sans); color: var(--ink); background: var(--void); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%; }
+      .form textarea { font: 400 12.5px/1.55 var(--mono); min-height: 150px; resize: vertical; }
+      .form button { border: 0; cursor: pointer; font: 600 16px var(--sans); }
+      .form .after[hidden] { display: none; }
+      .form .after { display: grid; gap: 12px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rv, .bars i, .feed li, .flow .route::after { transition: none; }
+        .fl-hero::before, .pill::before { animation: none; }
       }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Ada",
-        "applicationCategory": "DeveloperApplication",
-        "applicationSubCategory": "Code editor",
-        "operatingSystem": "Windows, macOS, Linux",
-        "description": "An agent-first desktop code editor. The agent sends only what a turn needs: measured against Claude Code, about half the context and 35-70% less cost on the same tasks.",
-        "featureList": [
-          "Agent-first editing loop that selects context per turn",
-          "Local repo map and semantic index, so code is never uploaded to be indexed",
-          "Bring your own API key, or point at a gateway you run yourself",
-          "Self-updating, signed and notarized desktop builds"
-        ],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-          "description": "Free forever with your own API key"
-        }
-      }
-    </script>
+    </style>
   </head>
   <body>
     <header class="bar">
-      <a class="brand" href="#top">
+      <a class="brand" href="index.html">
         <img src="assets/img/mark.svg" alt="" width="22" height="22" />
         <span>Ada</span>
       </a>
       <nav>
-        <a href="#product">Product</a>
-        <a href="pricing.html">Pricing</a>
-        <a href="fastlog.html">Fastlog</a>
-        <a href="#numbers">Benchmark</a>
-        <a href="architecture.html">Architecture</a>
+        <a href="index.html">Fastlog</a>
+        <a href="editor.html">Editor</a>
         <button id="theme" class="tgl" type="button" title="Switch theme" aria-label="Switch theme">
           <svg class="sun" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="9" cy="9" r="3.4" />
@@ -99,455 +120,274 @@
             <path d="M15 10.8A6.5 6.5 0 0 1 7.2 3a6.5 6.5 0 1 0 7.8 7.8z" stroke-linejoin="round" />
           </svg>
         </button>
-        <a class="cta-sm" href="#download">Download</a>
+        <a class="cta-sm" href="#pilot">Ask for a pilot</a>
       </nav>
     </header>
 
-    <main id="top">
-      <!-- ── hero ───────────────────────────────────────────────────────── -->
-      <section class="hero">
-        <p class="eyebrow">
-          <span class="mk">&gt;&#8201;&lt;</span> <span data-version>v0.1.60</span> &middot; Windows,
-          macOS, Linux
-        </p>
-        <h1>
-          The expensive part of AI coding isn't the model.
-          It's <em>how much you send it</em>.
-        </h1>
-        <p class="lede">
-          Ada is a desktop editor built around a coding agent that maps your repository once, sends
-          only what a turn actually needs, and routes to any of 340+ models. Every change lands in
-          its own git worktree until you merge it.
-        </p>
-        <div class="actions">
-          <a class="cta" href="#download">Download Ada</a>
-          <a class="ghost" href="#numbers">See the measurements</a>
-        </div>
-      </section>
-
-      <!-- ── the instrument: what a request carries ──────────────────────── -->
-      <section id="proof" class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 01 / what one request carries</p>
-        <h2>Same question. Same model. Same repository.</h2>
-        <p class="say">
-          Both agents were asked to summarise the same project, on the same machine, from matched
-          git checkouts. This is what each one put on the wire.
-        </p>
-
-        <div class="meter" id="meter">
-          <div class="lane other">
-            <div class="lane-head">
-              <span class="who">Claude Code</span>
-              <span class="tot"><b class="n" data-n="95941">0</b> tokens in &middot; $0.5291</span>
-            </div>
-            <div class="track">
-              <span class="seg a" style="--w: 77%"
-                ><i>standing prompt &asymp;77k &mdash; sent before it reads a single file</i></span
-              >
-              <span class="seg b" style="--w: 4%"></span>
-              <span class="seg c" style="--w: 15%"></span>
-            </div>
-          </div>
-
-          <div class="lane ada">
-            <div class="lane-head">
-              <span class="who">Ada</span>
-              <span class="tot"><b class="n" data-n="31856">0</b> tokens in &middot; $0.2046</span>
-            </div>
-            <div class="track">
-              <span class="seg d" style="--w: 30%"><i>repo map + the context it chose</i></span>
-              <span class="seg e" style="--w: 2%"></span>
-              <span class="seg c" style="--w: 1%"></span>
-            </div>
-          </div>
-
-          <ul class="key">
-            <li><span style="--c: var(--fill-other)"></span>standing prompt</li>
-            <li><span style="--c: var(--fill-other-2)"></span>tool schemas, 3,848</li>
-            <li><span style="--c: var(--fill-ada)"></span>repo map &mdash; built locally, free</li>
-            <li><span style="--c: var(--fill-ada-2)"></span>tool schemas, 1,772</li>
-            <li><span style="--c: var(--fill-grey)"></span>the question itself</li>
-          </ul>
-
-          <p class="verdict">
-            <b>3&times; less sent.</b> Ada's entire request is smaller than the part of the other
-            request that exists before any work has happened.
+    <main>
+      <section class="hero fl-hero">
+        <div>
+          <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> fastlog</p>
+          <h1>Production errors that arrive <em>with their fix.</em></h1>
+          <p class="lede">
+            Fastlog reads your service's logs. When a release breaks something,
+            it tells your team in Slack, finds the cause, writes a fix with a
+            test, and opens a pull request. Your engineer reviews it and decides.
+            In our trials that took about two minutes.
           </p>
+          <div class="actions">
+            <a class="cta" href="#pilot">Ask for a pilot</a>
+            <a class="ghost" href="#film">Watch the 37-second film</a>
+          </div>
+        </div>
+
+        <!-- A replay of one trial run, drawn in code. Decorative: the same story is told in text below. -->
+        <div class="live" id="live" data-state="idle" aria-hidden="true">
+          <div class="live-head">
+            <span><b>shop-api</b> · errors per 10 s</span>
+            <span class="pill" id="pill">all quiet</span>
+          </div>
+          <div class="live-head" style="margin-top: 8px">
+            <span id="clock">14:00:40</span>
+            <span>replay of a trial run</span>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="axis"><span>14:00</span><span>14:02</span><span>14:04</span><span>14:06</span></div>
+          <ul class="feed" id="feed">
+            <li data-at="8"><time>14:02</time><span><b>deploy</b> release 482 goes live</span></li>
+            <li data-at="10"><time>14:02</time><span><b>slack</b> <span class="sl">[opened] incident 7f3a in shop-api: ValueError: not enough values to unpack - agent running</span></span></li>
+            <li data-at="17"><time>14:03</time><span><b>agent</b> cause found, fix on branch fix/incident-7f3a, 374 tests pass</span></li>
+            <li data-at="21"><time>14:03</time><span><b>slack</b> <span class="sl">[outcome] incident 7f3a in shop-api - pr opened - pull/214</span></span></li>
+            <li data-at="27"><time>14:05</time><span><b>person</b> reviewed and merged. 496 requests, 0 errors</span></li>
+          </ul>
         </div>
       </section>
 
-      <!-- ── how ─────────────────────────────────────────────────────────── -->
+      <section class="band" id="film">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> see it</p>
+        <h2 class="rv">Two short films. Pick your length.</h2>
+        <p class="say rv">Both are narrated and captioned. The screens are redrawn for the film; the timings and messages are from our trial runs.</p>
+        <div class="films">
+          <figure class="shot rv">
+            <video controls preload="none" poster="assets/img/fastlog-story.jpg" src="assets/video/fastlog-story.mp4"></video>
+            <figcaption>The story in 37 seconds, in plain words.</figcaption>
+          </figure>
+          <figure class="shot rv" style="--d: 0.12s">
+            <video controls preload="none" poster="assets/img/fastlog-demo.jpg" src="assets/video/fastlog-demo.mp4"></video>
+            <figcaption>The engineer's cut, 60 seconds: logs, the fix, the pull request.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 02 / how</p>
-        <h2>Four decisions, each one measurable.</h2>
-        <div class="cards">
-          <article>
-            <h3>Nothing stands by default</h3>
-            <p>
-              No permanent system prompt riding along on every turn. Ada assembles each request from
-              scratch, so a short question costs what a short question should &mdash;
-              <b>&ldquo;hi&rdquo; is about 272 tokens</b>, tools and repo map included, because
-              neither is sent.
-            </p>
-          </article>
-          <article>
-            <h3>Tool schemas are earned</h3>
-            <p>
-              Every tool you expose is re-sent on every request. An ordinary coding turn carries
-              <b>1,772 tokens</b> of schemas instead of 3,848 &mdash; decks, documents, images,
-              notebooks, the browser and the design corpus stay out until the conversation asks,
-              each behind its own trigger.
-            </p>
-          </article>
-          <article>
-            <h3>The map is built on your machine</h3>
-            <p>
-              Opening a project builds a compact map of files and symbols, and the semantic index
-              runs a <b>local embedding model</b> &mdash; no embedding API bill, ever, and your code
-              never leaves the machine to be indexed.
-            </p>
-          </article>
-          <article>
-            <h3>A tool beats a description</h3>
-            <p>
-              Asked for a presentation, Ada calls its deck writer and hands back a real
-              <code>.pptx</code>: <b>$0.28 against $1.25</b> for an agent hand-writing slide markup.
-              Same for lookups &mdash; the map answers without opening files.
-            </p>
-          </article>
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> how it works</p>
+        <h2 class="rv">From a bad release to a fix waiting for review.</h2>
+        <div class="routes flow" style="margin-top: 30px">
+          <div class="route rv">
+            <span class="rnum">01</span>
+            <h2>It reads your logs</h2>
+            <p>Your service keeps writing logs the way it does today. A small shipper sends a copy to fastlog.</p>
+          </div>
+          <div class="route rv" style="--d: 0.1s">
+            <span class="rnum">02</span>
+            <h2>It notices what is new</h2>
+            <p>Errors are grouped by kind. A kind it has not seen before becomes an incident, and your Slack channel gets a message. Nobody writes alert rules.</p>
+          </div>
+          <div class="route rv" style="--d: 0.2s">
+            <span class="rnum">03</span>
+            <h2>It writes the fix</h2>
+            <p>A coding agent gets the incident and the log lines around it, finds the cause in your repository, fixes it on its own branch and adds a test that fails without the fix.</p>
+          </div>
+          <div class="route rv" style="--d: 0.3s">
+            <span class="rnum">04</span>
+            <h2>A person decides</h2>
+            <p>The fix arrives as a pull request with the cause, the change, the test and the evidence. Slack gets the link. Fastlog never merges or deploys.</p>
+          </div>
         </div>
       </section>
 
-      <!-- ── product ─────────────────────────────────────────────────────── -->
-      <section id="product" class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 03 / the editor</p>
-        <h2>An editor you already know how to use.</h2>
-        <p class="say">
-          Repositories sidebar, Monaco, fuzzy open, find-in-files, an integrated terminal, a review
-          pane. No learning curve. What's different is that the agent is the main pane &mdash; and
-          several of them can run at once.
+      <section class="band">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> measured</p>
+        <h2 class="rv">What happened when we broke a service on purpose.</h2>
+        <p class="say rv">
+          Three bugs planted in a Python web service, one run each. The clock
+          starts at the bad deploy and stops when the fix is committed.
         </p>
-
-        <figure class="shot wide">
-          <img
-            src="assets/img/ada-agent-working.jpg"
-            alt="Ada mid-run: a read_file step with its thinking shown, three steps and 7k tokens so far, a running-task badge in the header"
-            loading="lazy"
-            width="1400"
-            height="900"
-          />
-          <figcaption>
-            A real run &mdash; asked how a morph works, the agent greps twice, reads one file and answers,
-            <b>three steps on 7k tokens</b>. Every tool call, the model's thinking, elapsed time and
-            token count are on screen, not hidden.
-          </figcaption>
-        </figure>
-
-        <div class="shots">
-          <figure class="shot">
-            <img
-              src="assets/img/ada-git-review.jpg"
-              alt="The Changes panel beside a chat: fourteen modified files, a diff of engine.ts, a commit box"
-              loading="lazy"
-              width="1400"
-              height="900"
-            />
-            <figcaption>
-              Review the diff, stage what you want, commit &amp; push &mdash; beside the chat that made
-              the change.
-            </figcaption>
-          </figure>
-          <figure class="shot">
-            <img
-              src="assets/img/ada-search-files.jpg"
-              alt="The command palette matching shape.ts for the query shape"
-              loading="lazy"
-              width="1400"
-              height="900"
-            />
-            <figcaption>
-              <code>Ctrl+P</code> for files, <code>Ctrl+Shift+F</code> for text across the project.
-            </figcaption>
-          </figure>
-          <figure class="shot">
-            <img
-              src="assets/img/ada-term-chatbtn.jpg"
-              alt="The editor shell: explorer on the left, the agent in the middle, a terminal open beneath it"
-              loading="lazy"
-              width="1400"
-              height="900"
-            />
-            <figcaption>
-              A terminal inside the editor, already in your project folder.
-            </figcaption>
-          </figure>
-          <figure class="shot">
-            <img
-              src="assets/img/ada-welcome.jpg"
-              alt="Ada's home screen: a prompt box, the six most recent sessions across repositories and a weekly activity heatmap"
-              loading="lazy"
-              width="1400"
-              height="900"
-            />
-            <figcaption>
-              Home: recent sessions across every repository, this week's activity &mdash; or just
-              chat, no folder required.
-            </figcaption>
-          </figure>
-        </div>
-
-        <figure class="shot wide">
-          <img
-            src="assets/img/ada-marketing.jpg"
-            alt="The Marketing page: a scanned campaign with what it is, who buys it, positioning and strengths, and the campaign chat docked beside it"
-            loading="lazy"
-            width="1400"
-            height="900"
-          />
-          <figcaption>
-            Marketing: point Ada at what you sell. It scans the site and competitors, writes the
-            plays, schedules them, and posts through your own Chrome once you approve the draft.
-          </figcaption>
-        </figure>
-
-        <dl class="spec">
-          <div><dt>340+</dt><dd>models across 12 providers, switched mid&#8209;conversation</dd></div>
-          <div><dt>280+</dt><dd>skills bundled and active, no setup</dd></div>
-          <div><dt>24</dt><dd>agent tools &mdash; git, browser, web search, notebooks, decks, documents</dd></div>
-          <div><dt>0</dt><dd>API keys needed to start &mdash; free models work signed out</dd></div>
+        <dl class="spec" id="spec">
+          <div><dt><span data-n="119">119</span><small>s</small></dt><dd>A query parameter the new release could not parse</dd></div>
+          <div><dt><span data-n="112">112</span><small>s</small></dt><dd>A request header the service could not read</dd></div>
+          <div><dt><span data-n="138">138</span><small>s</small></dt><dd>A content type written in a different letter case</dd></div>
+          <div><dt><span data-n="374">374</span></dt><dd>Tests passing after each fix, the full suite</dd></div>
+          <div><dt><span data-n="24">24</span><small>ms</small></dt><dd>First results from a search over a year of logs, a billion rows</dd></div>
         </dl>
+        <p class="fine" style="margin-top: 26px">
+          These are our own trials, not customer results. Fixes vary between
+          runs, which is one reason a person reviews every one.
+        </p>
+      </section>
 
+      <section class="band">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> straight answers</p>
+        <h2 class="rv">What it is today, and what it is not.</h2>
         <div class="cards">
-          <article>
-            <h3>Several chats at once</h3>
-            <p>
-              No global run slot. Each chat streams with its own queue and parked questions; the
-              list shows which are working and which are waiting on you. Background jobs survive an
-              agent restart and report into a docked tasks panel.
-            </p>
+          <article class="rv">
+            <h3>It catches</h3>
+            <p>New kinds of errors in your logs, a sudden rise in failed requests, and a service that has gone silent. The last one is an alert only.</p>
           </article>
-          <article>
-            <h3>Auto picks the model and the turn</h3>
-            <p>
-              One toggle chooses the model tier and the shape of each turn &mdash; a normal tool
-              loop, a plan-first pass, or a fan-out over a file too big for the window, where one
-              worker per chunk reads its slice and nothing is summarised before the question is
-              asked.
-            </p>
+          <article class="rv" style="--d: 0.1s">
+            <h3>It does not catch</h3>
+            <p>Problems that never reach a log line. If a crash logs nothing, fastlog sees nothing.</p>
           </article>
-          <article>
-            <h3>Your plan, your Chrome</h3>
-            <p>
-              Sign in with a Claude or ChatGPT plan and that vendor's models bill to the plan, served
-              by a local gateway &mdash; the token never leaves the machine. Ada can also drive the
-              Chrome you already have open, logged-in sessions included, through a small bridge
-              extension.
-            </p>
+          <article class="rv" style="--d: 0.2s">
+            <h3>It is early</h3>
+            <p>Tested on Python services so far. No single sign-on and no failover yet. That is why it starts as a pilot on one service, not a contract.</p>
           </article>
-          <article>
-            <h3>Scheduled runs and marketing plays</h3>
+        </div>
+        <dl class="faq">
+          <div class="rv">
+            <dt>Can it change production on its own?</dt>
+            <dd>No. The agent works in its own copy of your repository and can only commit to a new branch. Merging and deploying stay with your team.</dd>
+          </div>
+          <div class="rv">
+            <dt>What do you need from us?</dt>
+            <dd>Logs from one service, access to its GitHub repository to open pull requests, and a Slack webhook if you want the messages.</dd>
+          </div>
+          <div class="rv">
+            <dt>What does the Slack message say?</dt>
+            <dd>One line when an incident opens, with the service and the error, and one when there is an outcome, with a link to the pull request.</dd>
+          </div>
+          <div class="rv">
+            <dt>Who is behind it?</dt>
+            <dd>The person who builds Ada, the code editor on the rest of this site. One person, so the one you talk to is the one who fixes things.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="band">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> also from us</p>
+        <h2 class="rv">The editor we build it with, and what it costs.</h2>
+        <div class="routes" style="margin-top: 30px">
+          <a class="route rv" href="editor.html">
+            <span class="rnum">Ada</span>
+            <h2>Try our coding editor</h2>
             <p>
-              Any prompt can run on a schedule. Marketing turns that into campaigns: scan a product,
-              get plays with a cadence, edit them in place, approve each draft before it posts.
-              Usage is a bar and a percentage &mdash; dollars per four-hour window, never a figure
-              on screen.
+              Ada is a desktop code editor built around a coding agent. Windows, macOS and Linux,
+              free while it is in beta.
             </p>
-          </article>
+            <!-- Filled in by app.js from GitHub; stays hidden until it has a real number. -->
+            <p class="fine dl-count" id="dl-count" hidden></p>
+            <span class="go">See the editor &rarr;</span>
+          </a>
+          <a class="route rv" href="#pilot" style="--d: 0.12s">
+            <span class="rnum">Pricing</span>
+            <h2>Talk to us about pricing</h2>
+            <p>
+              It depends on how many services you run and how much they log. Tell us about yours
+              and you get a straight answer from the person who builds it.
+            </p>
+            <span class="go">Get in touch &rarr;</span>
+          </a>
         </div>
       </section>
 
-      <!-- ── benchmark ───────────────────────────────────────────────────── -->
-      <section id="numbers" class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 04 / the benchmark</p>
-        <h2>Five tasks, one repository, published in full.</h2>
-        <p class="say">
-          Ada against Claude Code &mdash; same machine, same model (Opus&nbsp;4.7), same prompts,
-          matched git worktrees at the same commit. Every run, including the one Ada lost.
-        </p>
-
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Task</th>
-                <th class="r">Ada in</th>
-                <th class="r">Ada cost</th>
-                <th class="r">Other in</th>
-                <th class="r">Other cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Summarise the project</td>
-                <td class="r">31,856</td>
-                <td class="r win">$0.2046</td>
-                <td class="r">95,941</td>
-                <td class="r">$0.5291</td>
-              </tr>
-              <tr>
-                <td>Create a pricing API</td>
-                <td class="r">206,954</td>
-                <td class="r win">$1.2340</td>
-                <td class="r">424,706</td>
-                <td class="r">$1.5339</td>
-              </tr>
-              <tr>
-                <td>Tetris game</td>
-                <td class="r">109,041</td>
-                <td class="r lose">$0.7634</td>
-                <td class="r">95,708</td>
-                <td class="r">$0.6885</td>
-              </tr>
-              <tr>
-                <td>Portfolio website</td>
-                <td class="r">57,075</td>
-                <td class="r win">$0.5674</td>
-                <td class="r">128,389</td>
-                <td class="r">$0.6738</td>
-              </tr>
-              <tr>
-                <td>Project presentation</td>
-                <td class="r">38,726</td>
-                <td class="r win">$0.2807</td>
-                <td class="r">148,150</td>
-                <td class="r">$1.2517</td>
-              </tr>
-              <tr class="sum">
-                <td>Total</td>
-                <td class="r">443,652</td>
-                <td class="r">$3.0501</td>
-                <td class="r">892,894</td>
-                <td class="r">$4.6770</td>
-              </tr>
-            </tbody>
-          </table>
+      <section class="band" id="pilot">
+        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> pilot</p>
+        <h2 class="rv">Try it on one service for two weeks.</h2>
+        <div class="pilot">
+          <div class="rv">
+            <p class="say" style="margin-bottom: 18px">One service, one repository, two weeks. You keep every pull request it opens, and you can stop on any day.</p>
+            <ul class="ticks">
+              <li>Day 1: logs from one service start flowing</li>
+              <li>Day 2: incidents appear in your Slack channel</li>
+              <li>From then on: each new error comes with a pull request to review</li>
+              <li>End of week 2: we count what it caught, what it fixed and what it got wrong</li>
+            </ul>
+          </div>
+          <form class="form rv" id="ask" style="--d: 0.12s">
+            <label>Your name and company <input name="who" required autocomplete="organization" /></label>
+            <label>The service you would try it on <input name="service" required placeholder="for example: checkout API" /></label>
+            <label>Language it is written in
+              <select name="lang"><option>Python</option><option>JavaScript or TypeScript</option><option>Java or Kotlin</option><option>Go</option><option>Something else</option></select>
+            </label>
+            <label>How to reach you <input name="reach" required placeholder="email or Discord name" /></label>
+            <button class="cta" type="submit">Write my pilot request</button>
+            <div class="after" id="after" hidden>
+              <label>Your message <textarea id="msg" readonly></textarea></label>
+              <p class="under" id="copied" role="status" style="margin: 0"></p>
+              <a class="ghost block" href="https://discord.gg/HZGv8A5eb" target="_blank" rel="noopener">Open Discord and paste it</a>
+            </div>
+            <p class="under" style="margin: 0">Nothing is sent from this page. It writes the message; you send it.</p>
+          </form>
         </div>
-
-        <p class="say">
-          <b>Read the Tetris row closely.</b> It's the one task that cost more &mdash; by
-          <b>seven cents</b> &mdash; and it shipped <b>6.7&times; the code</b>: 630 lines against
-          94, with a next-piece preview, levels, a ghost piece, pause and wall-kick rotation the
-          cheaper build doesn't have. Per hundred lines delivered that's <b>$0.12 against
-          $0.73</b>. Tasks anchored in existing code ran <b>16&ndash;78% cheaper</b>, and the gap
-          widens as a codebase grows.
-        </p>
-
-        <a class="ghost" href="report.html">Read the full report &mdash; screenshots, method, limits &rarr;</a>
-      </section>
-
-      <!-- ── omniroute ───────────────────────────────────────────────────── -->
-      <section id="gateway" class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 05 / your own providers</p>
-        <h2>Or point Ada at a gateway you run yourself.</h2>
-        <p class="say">
-          Ada talks to any OpenAI-compatible endpoint. OmniRoute is one you run on your own machine:
-          it holds your provider accounts, and Ada treats it like any other backend. Settings &rarr;
-          Connections installs it and connects, in one click.
-        </p>
-
-        <div class="cards">
-          <article>
-            <h3>One button, not a setup guide</h3>
-            <p>
-              Ada installs it into a folder it owns, starts it, and points itself at it &mdash; no
-              <code>sudo</code>, no npm prefix to reconfigure. If Node is too old or the port is
-              taken, the card says which, and what to run.
-            </p>
-          </article>
-          <article>
-            <h3>Your keys stay yours</h3>
-            <p>
-              Providers are connected in OmniRoute's own dashboard, on <code>localhost</code>. Ada
-              never sees those keys, and nothing you send through the gateway is metered or billed
-              here.
-            </p>
-          </article>
-          <article>
-            <h3>Reversible in one click</h3>
-            <p>
-              Disconnect points Ada back at its own backend, and the gateway keeps running &mdash;
-              it is yours, not Ada's. Removing it is deleting one folder.
-            </p>
-          </article>
-        </div>
-
-        <p class="fine">
-          OmniRoute is a separate open-source project, and you bring your own accounts to it. It
-          needs Node 22.22.2 or newer &mdash; Ada checks before installing rather than after.
-          <a href="https://github.com/diegosouzapw/OmniRoute">OmniRoute on GitHub</a>.
-        </p>
-      </section>
-
-      <!-- ── download ────────────────────────────────────────────────────── -->
-      <section id="download" class="band">
-        <p class="eyebrow"><span class="mk">&gt;&#8201;&lt;</span> 06 / download</p>
-        <h2>Free while it's in beta.</h2>
-        <p class="say">
-          Install and chat immediately with the free models &mdash; no account. Sign in with GitHub
-          to unlock the full catalogue.
-        </p>
-
-        <div class="grabs">
-          <a
-            class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-Setup-0.1.60.exe"
-          >
-            <span class="os">Windows</span>
-            <span class="file">Ada-Setup-0.1.60.exe</span>
-          </a>
-          <a
-            class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60-arm64.dmg"
-          >
-            <span class="os">macOS &middot; Apple Silicon</span>
-            <span class="file">Ada-0.1.60-arm64.dmg</span>
-          </a>
-          <a
-            class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.dmg"
-          >
-            <span class="os">macOS &middot; Intel</span>
-            <span class="file">Ada-0.1.60.dmg</span>
-          </a>
-          <a
-            class="grab"
-            href="https://github.com/black141312/ada-releases/releases/download/v0.1.60/Ada-0.1.60.AppImage"
-          >
-            <span class="os">Linux</span>
-            <span class="file">Ada-0.1.60.AppImage</span>
-          </a>
-        </div>
-        <!-- Filled in by app.js from GitHub. Empty until it has a real number: a counter that
-             shows a placeholder, or 0 when the API is unreachable, is worse than no counter. -->
-        <p class="fine dl-count" id="dl-count" hidden></p>
-        <p class="fine">
-          macOS builds are signed and notarized by Apple. On Windows, if SmartScreen appears, choose
-          <b>More info &rarr; Run anyway</b>. Ada updates itself from then on.
-          <a href="https://github.com/black141312/ada-releases/releases">All versions</a>.
-        </p>
       </section>
     </main>
 
     <footer>
       <div class="foot">
-        <span><img src="assets/img/mark.svg" alt="" width="16" height="16" /> Ada &mdash; <span data-version>v0.1.60</span></span>
+        <span><img src="assets/img/mark.svg" alt="" width="16" height="16" /> Ada Code Labs</span>
         <nav>
-          <a href="pricing.html">Pricing</a>
-          <a href="fastlog.html">Fastlog</a>
-          <a href="architecture.html">Architecture</a>
-          <a href="consulting.html">Consulting</a>
+          <a href="editor.html">Ada editor</a>
           <a href="contact.html">Contact</a>
-          <a href="https://github.com/black141312/ada-releases">Releases</a>
-          <a href="report.html">Benchmark report</a>
         </nav>
       </div>
-      <p class="fine">
-        Figures are from each tool's own reported usage, cross-checked against provider billing.
-        Single runs except the summarise task (average of three).
-      </p>
     </footer>
-
     <script src="app.js" defer></script>
     <script src="theme.js" defer></script>
+    <script>
+      (() => {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const $ = (id) => document.getElementById(id);
+
+        // ── hero replay: one tick = 9.2 s of the trial; deploy at tick 8, merged at tick 27 ──
+        const N = 40, DEPLOY = 8, FIXED = 27, live = $('live'), bars = $('bars');
+        for (let i = 0; i < N; i++) bars.appendChild(document.createElement('i'));
+        const rows = [...$('feed').children];
+        const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+        const draw = (k) => {
+          [...bars.children].forEach((b, i) => {
+            const bad = i >= DEPLOY && i < FIXED, seen = i <= k;
+            b.className = !seen ? '' : bad ? 'bad' : i >= FIXED ? 'ok' : '';
+            b.style.height = !seen ? '3%' : bad ? 45 + hash(i) * 50 + '%' : i >= FIXED ? '5%' : 3 + hash(i) * 6 + '%';
+          });
+          let last = null;
+          rows.forEach((r) => { const on = k >= +r.dataset.at; r.classList.toggle('on', on); r.classList.remove('now'); if (on) last = r; });
+          if (last) last.classList.add('now');
+          const s = 14 * 3600 + 2 * 60 + Math.round((Math.min(k, 32) - DEPLOY) * 9.2);
+          $('clock').textContent = [s / 3600, (s / 60) % 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, '0')).join(':');
+          live.dataset.state = k < DEPLOY ? 'idle' : k < FIXED ? 'bad' : 'ok';
+          $('pill').textContent = k < DEPLOY ? 'all quiet' : k < FIXED ? 'checkout is failing' : 'fixed';
+        };
+        if (still) draw(N);
+        else { let k = 0; draw(0); setInterval(() => { k = k > N + 8 ? 0 : k + 1; draw(Math.min(k, N)); }, 420); }
+
+        // ── scroll reveals and the count-up on the trial figures ──
+        const show = (el) => {
+          el.classList.add('in');
+          if (el.id !== 'spec' || still) return;
+          el.querySelectorAll('[data-n]').forEach((n) => {
+            const end = +n.dataset.n, t0 = performance.now();
+            const step = (t) => { const p = Math.min(1, (t - t0) / 1100); n.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+          });
+        };
+        const targets = [...document.querySelectorAll('.rv'), $('spec')];
+        if (!('IntersectionObserver' in window)) targets.forEach(show);
+        else {
+          const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { threshold: 0.15 });
+          targets.forEach((t) => io.observe(t));
+        }
+
+        // ── pilot request: no backend, so the page writes the message and the visitor sends it ──
+        $('ask').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target);
+          const text = `Fastlog pilot request\nFrom: ${f.get('who')}\nService: ${f.get('service')} (${f.get('lang')})\nReach me at: ${f.get('reach')}`;
+          $('msg').value = text;
+          $('after').hidden = false;
+          const done = (ok) => { $('copied').textContent = ok ? 'Copied. Paste it in Discord and it reaches the person who builds fastlog.' : 'Select the message above and copy it, then paste it in Discord.'; if (!ok) $('msg').select(); };
+          navigator.clipboard ? navigator.clipboard.writeText(text).then(() => done(true), () => done(false)) : done(false);
+        });
+      })();
+    </script>
   </body>
 </html>
