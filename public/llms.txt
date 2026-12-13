@@ -13,10 +13,9 @@
 
 ## Pages
 
-- [Product and benchmark](https://adacodelabs.com/index.html): what it is, the four decisions that cut context, headline numbers.
+- [Fastlog](https://adacodelabs.com/): the home page. Reads a service's logs, posts new error kinds to Slack and opens a tested pull request for a person to review; offered as a two-week pilot on one service.
+- [Ada editor](https://adacodelabs.com/editor.html): what the editor is, and downloads.
 - [Pricing](https://adacodelabs.com/pricing.html): Free / Pro / Team, and answers to the common questions.
 - [Full report](https://adacodelabs.com/report.html): the five benchmark tasks, per-task tokens and cost, method.
 - [Architecture](https://adacodelabs.com/architecture.html): request pipeline, provider wire format, how a session stays grounded.
 - [Contact](https://adacodelabs.com/contact.html): access requests, bugs, security.
-- [Consulting](https://adacodelabs.com/consulting.html): websites for local businesses, built and run by the person who builds Ada; sample first, then launch and monthly care.
-- [Fastlog](https://adacodelabs.com/fastlog.html): reads a service's logs, posts new error kinds to Slack and opens a tested pull request for a person to review; offered as a two-week pilot on one service.
