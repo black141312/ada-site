@@ -3,3 +3,6 @@ Thumbs.db
 
 # wrangler's local build/state cache
 .wrangler/
+
+# local secrets for wrangler dev
+.dev.vars

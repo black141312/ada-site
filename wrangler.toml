@@ -1,5 +1,6 @@
 name = "ada-site"
 compatibility_date = "2026-07-29"
+main = "src/worker.js"
 
 # Static site — no bundler, no build step.
 # Served from public/, NOT the repo root: pointing at "." made wrangler read 170 files against the
@@ -8,3 +9,14 @@ compatibility_date = "2026-07-29"
 # dependent on ignore rules.
 [assets]
 directory = "public"
+binding = "ASSETS"
+
+# The Fastlog waitlist (src/worker.js). To read it, set a secret named ADMIN_KEY on the Worker and
+# open /api/waitlist?key=<that secret>.
+[[durable_objects.bindings]]
+name = "WAITLIST"
+class_name = "Waitlist"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Waitlist"]

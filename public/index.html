@@ -120,7 +120,7 @@
             <path d="M15 10.8A6.5 6.5 0 0 1 7.2 3a6.5 6.5 0 1 0 7.8 7.8z" stroke-linejoin="round" />
           </svg>
         </button>
-        <a class="cta-sm" href="#pilot">Ask for a pilot</a>
+        <a class="cta-sm" href="#pilot">Join the waitlist</a>
       </nav>
     </header>
 
@@ -136,7 +136,7 @@
             In our trials that took about two minutes.
           </p>
           <div class="actions">
-            <a class="cta" href="#pilot">Ask for a pilot</a>
+            <a class="cta" href="#pilot">Join the waitlist</a>
             <a class="ghost" href="#film">Watch the 37-second film</a>
           </div>
         </div>
@@ -304,19 +304,21 @@
             </ul>
           </div>
           <form class="form rv" id="ask" style="--d: 0.12s">
+            <label>Work email <input name="email" type="email" required autocomplete="email" /></label>
             <label>Your name and company <input name="who" required autocomplete="organization" /></label>
-            <label>The service you would try it on <input name="service" required placeholder="for example: checkout API" /></label>
+            <label>The service you would try it on <input name="service" placeholder="for example: checkout API" /></label>
             <label>Language it is written in
               <select name="lang"><option>Python</option><option>JavaScript or TypeScript</option><option>Java or Kotlin</option><option>Go</option><option>Something else</option></select>
             </label>
-            <label>How to reach you <input name="reach" required placeholder="email or Discord name" /></label>
-            <button class="cta" type="submit">Write my pilot request</button>
+            <!-- bots fill every field; people never see this one -->
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px" />
+            <button class="cta" type="submit">Join the waitlist</button>
+            <p class="under" id="joined" role="status" style="margin: 0"></p>
             <div class="after" id="after" hidden>
               <label>Your message <textarea id="msg" readonly></textarea></label>
-              <p class="under" id="copied" role="status" style="margin: 0"></p>
               <a class="ghost block" href="https://discord.gg/HZGv8A5eb" target="_blank" rel="noopener">Open Discord and paste it</a>
             </div>
-            <p class="under" style="margin: 0">Nothing is sent from this page. It writes the message; you send it.</p>
+            <p class="under" style="margin: 0">We keep what you enter here only to contact you about fastlog.</p>
           </form>
         </div>
       </section>
@@ -377,15 +379,22 @@
           targets.forEach((t) => io.observe(t));
         }
 
-        // ── pilot request: no backend, so the page writes the message and the visitor sends it ──
-        $('ask').addEventListener('submit', (e) => {
+        // ── waitlist: the Worker stores the entry; if it cannot, the visitor still gets a message to send by hand ──
+        $('ask').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const f = new FormData(e.target);
-          const text = `Fastlog pilot request\nFrom: ${f.get('who')}\nService: ${f.get('service')} (${f.get('lang')})\nReach me at: ${f.get('reach')}`;
-          $('msg').value = text;
+          const form = e.target, d = Object.fromEntries(new FormData(form)), btn = form.querySelector('button');
+          btn.disabled = true;
+          let ok = false, why = '';
+          try {
+            const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+            ok = r.ok; if (!ok && r.status === 400) why = (await r.json()).error;
+          } catch {}
+          btn.disabled = false;
+          if (ok) { $('joined').textContent = `You are on the list. We will write to ${d.email}.`; $('after').hidden = true; btn.textContent = 'On the waitlist'; return; }
+          if (why) { $('joined').textContent = why; return; }
+          $('joined').textContent = 'We could not save that just now. Send us this message on Discord instead:';
+          $('msg').value = `Fastlog waitlist\nFrom: ${d.who}\nEmail: ${d.email}\nService: ${d.service} (${d.lang})`;
           $('after').hidden = false;
-          const done = (ok) => { $('copied').textContent = ok ? 'Copied. Paste it in Discord and it reaches the person who builds fastlog.' : 'Select the message above and copy it, then paste it in Discord.'; if (!ok) $('msg').select(); };
-          navigator.clipboard ? navigator.clipboard.writeText(text).then(() => done(true), () => done(false)) : done(false);
         });
       })();
     </script>
